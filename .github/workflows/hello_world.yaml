@@ -19,3 +19,6 @@ jobs:
 
       - name: show current user
         run: whoami
+
+      - name: list root files
+        run: ls /
