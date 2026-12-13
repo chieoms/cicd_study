@@ -1,0 +1,21 @@
+on:
+  push:
+    branch:
+      ["main"]
+
+jobs:
+  hello-world:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: say hello
+        run: echo "Hello world from GitHub Actions"
+
+      - name: show working directory
+        run: pwd
+
+      - name: show current date
+        run: date
+
+      - name: show current user
+        run: whoami
