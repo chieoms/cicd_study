@@ -2,7 +2,7 @@ name: Build and push docker image to dockerhub
 
 on:
   push:
-    branch:
+    branches:
       - main
 
 jobs:
@@ -28,6 +28,6 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/demo_cicd:1.0
+            ${{ secrets.DOCKERHUB_USERNAME }}/demo_cicd:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/demo_cicd:${{ github.sha }}
 
