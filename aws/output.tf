@@ -5,3 +5,7 @@ output "instance_id" {
 output "instance_ip" {
   value = module.server.instance_ip
 }
+
+output "aws_role_arn" {
+  value = module.github_iam_role.github_deploy_role_arn
+}

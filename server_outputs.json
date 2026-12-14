@@ -1,0 +1,17 @@
+{
+  "aws_role_arn": {
+    "sensitive": false,
+    "type": "string",
+    "value": "arn:aws:iam::540646170730:role/GitHubActions-SSM-Deploy"
+  },
+  "instance_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "i-02b2260052c61b41f"
+  },
+  "instance_ip": {
+    "sensitive": false,
+    "type": "string",
+    "value": "18.234.88.250"
+  }
+}
