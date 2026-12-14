@@ -8,6 +8,6 @@ from python_modules.main_modules import (
 terraform_directory = "aws"
 
 generate_ssh_keys("server_key", terraform_directory)
-# terraform_init(terraform_directory)
-# terraform_apply(terraform_directory)
-# terraform_outputs(terraform_directory, "server", ".")
+terraform_init(terraform_directory)
+terraform_apply(terraform_directory)
+terraform_outputs(terraform_directory, "server", ".")
