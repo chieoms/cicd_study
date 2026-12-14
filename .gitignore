@@ -1,5 +1,5 @@
-aws_ec2/.terraform
-aws_ec2/.ssh_keys
-aws_ec2/terraform.tfstate
-aws_ec2/terraform.tfstate.backup
+aws/.terraform
+aws/.ssh_keys
+aws/terraform.tfstate
+aws/terraform.tfstate.backup
 python_modules/__pycache__
