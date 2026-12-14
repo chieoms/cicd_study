@@ -30,9 +30,3 @@ module "github_iam_role" {
   ec2_instance_id = module.server.instance_id
 }
 
-module "github_repos_secret_export" {
-  source = "./modules/github_repos_secret_export"
-
-  aws_role_arn_value = module.github_iam_role.github_deploy_role_arn
-  github_repo = var.github_repo
-}

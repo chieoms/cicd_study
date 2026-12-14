@@ -45,7 +45,7 @@ jobs:
       - name: Run hello world on EC2 through SSM
         run: |
           aws ssm send-command \
-            --instance-ids "i-02b2260052c61b41f" \            
+            --instance-ids "i-0d2ec875f8fb01c1a" \            
             --document-name "AWS-RunShellScript" \
             --parameters 'commands=["echo hello world"]' \
             --comment "Testing GitHub Actions SSM connection"
