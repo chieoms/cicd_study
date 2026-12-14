@@ -3,3 +3,4 @@ aws/.ssh_keys
 aws/terraform.tfstate
 aws/terraform.tfstate.backup
 python_modules/__pycache__
+server_outputs.json

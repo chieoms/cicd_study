@@ -31,7 +31,7 @@ data "aws_iam_policy_document" "github_trust" {
       variable = "token.actions.githubusercontent.com:sub"
 
       values = [
-        "repo:${var.github_username}/${var.github_repo}:ref:refs/heads/main"
+        "repo:${var.github_username}/${var.github_repo}:ref:refs/heads/2b_pull_run_on_ec2"
       ]
     }
   }
