@@ -17,6 +17,21 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.0
+
+      - name: Verify Terraform installation
+        run: terraform version
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Run Python script
+        run: python create.py
       # - name: login to dockerhub
       #   uses: docker/login-action@v3
       #   with:
