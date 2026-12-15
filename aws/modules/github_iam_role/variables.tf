@@ -13,3 +13,13 @@ variable "github_repo" {
 variable "ec2_instance_id" {
   type        = string
 }
+
+variable "github_owner_id" {
+  description = "Numeric GitHub user/org ID for the repository owner"
+  type        = string
+}
+
+variable "github_repo_id" {
+  description = "Numeric GitHub repository ID"
+  type        = string
+}

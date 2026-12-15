@@ -19,3 +19,11 @@ variable "github_repo" {
 variable "tags" {
   type = map(string)
 }
+
+variable "github_owner_id" {
+  type        = string
+}
+
+variable "github_repo_id" {
+  type        = string
+}

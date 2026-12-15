@@ -28,5 +28,7 @@ module "github_iam_role" {
   github_repo = var.github_repo
   github_username = var.github_username
   ec2_instance_id = module.server.instance_id
+  github_owner_id = var.github_owner_id
+  github_repo_id = var.github_repo_id
 }
 

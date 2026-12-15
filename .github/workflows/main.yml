@@ -12,12 +12,17 @@ permissions:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-    
+
+    env:
+      AWS_REGION: us-east-1
+      ROLE_ARN: arn:aws:iam::540646170730:role/GitHubActions-SSM-Deploy
+      INSTANCE_ID: i-0a6cb0d77aef20a4e
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      # - name: login to dockerhub
+      # - name: Login to Docker Hub
       #   uses: docker/login-action@v3
       #   with:
       #     username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -35,17 +40,39 @@ jobs:
       #       ${{ secrets.DOCKERHUB_USERNAME }}/demo_cicd:latest
       #       ${{ secrets.DOCKERHUB_USERNAME }}/demo_cicd:${{ github.sha }}
 
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: "arn:aws:iam::540646170730:role/GitHubActions-SSM-Deploy"
-          aws-region: us-east-1
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Verify assumed identity
+        run: aws sts get-caller-identity
 
       - name: Run hello world on EC2 through SSM
+        id: ssm
         run: |
-          aws ssm send-command \
-            --instance-ids "i-0d2ec875f8fb01c1a" \            
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "${{ env.INSTANCE_ID }}" \
             --document-name "AWS-RunShellScript" \
             --parameters 'commands=["echo hello world"]' \
-            --comment "Testing GitHub Actions SSM connection"
+            --comment "Testing GitHub Actions SSM connection" \
+            --query 'Command.CommandId' \
+            --output text)
+          echo "command_id=$COMMAND_ID" >> "$GITHUB_OUTPUT"
+          echo "Sent SSM command: $COMMAND_ID"
+
+      - name: Wait for SSM command to finish
+        run: |
+          aws ssm wait command-executed \
+            --command-id "${{ steps.ssm.outputs.command_id }}" \
+            --instance-id "${{ env.INSTANCE_ID }}"
+
+      - name: Print SSM command output
+        if: always()
+        run: |
+          aws ssm get-command-invocation \
+            --command-id "${{ steps.ssm.outputs.command_id }}" \
+            --instance-id "${{ env.INSTANCE_ID }}" \
+            --query '{Status:Status,Stdout:StandardOutputContent,Stderr:StandardErrorContent}' \
+            --output json

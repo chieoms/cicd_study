@@ -7,7 +7,7 @@ terraform_directory = "aws"
 terraform_destroy(terraform_directory)
 print("-----Terraform destroy completed")
 
-ssh_keys_directory = "aws_ec2/.ssh_keys"
+ssh_keys_directory = "aws/.ssh_keys"
 if os.path.isdir(ssh_keys_directory):
     shutil.rmtree(ssh_keys_directory)
     print(f"-----Removed SSH keys")

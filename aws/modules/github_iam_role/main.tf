@@ -13,7 +13,6 @@ data "aws_iam_policy_document" "github_trust" {
 
     principals {
       type = "Federated"
-
       identifiers = [
         aws_iam_openid_connect_provider.github.arn
       ]
@@ -25,12 +24,14 @@ data "aws_iam_policy_document" "github_trust" {
       values   = ["sts.amazonaws.com"]
     }
 
+    # Match BOTH the legacy `org/repo` format and the new
+    # `org@<org-id>/repo@<repo-id>` immutable format.
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-
       values = [
-        "repo:${var.github_username}/${var.github_repo}:*"
+        "repo:${var.github_username}/${var.github_repo}:*",
+        "repo:${var.github_username}@${var.github_owner_id}/${var.github_repo}@${var.github_repo_id}:*",
       ]
     }
   }
@@ -41,15 +42,12 @@ resource "aws_iam_role" "github_deploy" {
   assume_role_policy = data.aws_iam_policy_document.github_trust.json
 }
 
-
 data "aws_iam_policy_document" "ssm_deploy" {
   statement {
     effect = "Allow"
-
     actions = [
       "ssm:SendCommand"
     ]
-
     resources = [
       "arn:aws:ec2:${var.aws_region}:${data.aws_caller_identity.current.account_id}:instance/${var.ec2_instance_id}",
       "arn:aws:ssm:${var.aws_region}::document/AWS-RunShellScript"
@@ -58,12 +56,10 @@ data "aws_iam_policy_document" "ssm_deploy" {
 
   statement {
     effect = "Allow"
-
     actions = [
       "ssm:GetCommandInvocation",
       "ssm:ListCommandInvocations"
     ]
-
     resources = ["*"]
   }
 }
