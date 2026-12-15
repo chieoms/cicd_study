@@ -8,6 +8,7 @@ resource "aws_instance" "server" {
   vpc_security_group_ids = var.server_sg_id
   iam_instance_profile   = var.aws_iam_instance_profile_name
   associate_public_ip_address = true
+  user_data = var.user_data
 
   root_block_device {
     volume_size = var.volume_size

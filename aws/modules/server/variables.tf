@@ -39,6 +39,11 @@ variable "aws_iam_instance_profile_name" {
   type = string
 }
 
+variable "user_data" {
+  type = string
+  default = null
+}
+
 # GLOBAL TAG
 variable "tags" {
   type = map(string)

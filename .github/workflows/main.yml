@@ -16,29 +16,34 @@ jobs:
     env:
       AWS_REGION: us-east-1
       ROLE_ARN: arn:aws:iam::540646170730:role/GitHubActions-SSM-Deploy
-      INSTANCE_ID: i-0a6cb0d77aef20a4e
+      INSTANCE_ID: i-0ad57c56ad6950e25
+      IMAGE_NAME: demo_cicd
+      CONTAINER_NAME: demo_cicd
+      CONTAINER_PORT: 80
+      HOST_PORT: 80
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      # - name: Login to Docker Hub
-      #   uses: docker/login-action@v3
-      #   with:
-      #     username: ${{ secrets.DOCKERHUB_USERNAME }}
-      #     password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # - name: Set up Docker buildx
-      #   uses: docker/setup-buildx-action@v3
+      - name: Set up Docker buildx
+        uses: docker/setup-buildx-action@v3
 
-      # - name: Build and push
-      #   uses: docker/build-push-action@v6
-      #   with:
-      #     context: .
-      #     push: true
-      #     tags: |
-      #       ${{ secrets.DOCKERHUB_USERNAME }}/demo_cicd:latest
-      #       ${{ secrets.DOCKERHUB_USERNAME }}/demo_cicd:${{ github.sha }}
+      - name: Build and push
+        id: build_push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -49,16 +54,35 @@ jobs:
       - name: Verify assumed identity
         run: aws sts get-caller-identity
 
-      - name: Run hello world on EC2 through SSM
+      - name: Deploy container on EC2 through SSM
         id: ssm
+        env:
+          IMAGE_TAG: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
         run: |
+          jq -n \
+            --arg img "$IMAGE_TAG" \
+            --arg cname "${{ env.CONTAINER_NAME }}" \
+            --arg hport "${{ env.HOST_PORT }}" \
+            --arg cport "${{ env.CONTAINER_PORT }}" \
+            '{
+              commands: [
+                "set -e",
+                ("docker pull " + $img),
+                ("docker rm -f " + $cname + " || true"),
+                ("docker run -d --restart unless-stopped --name " + $cname + " -p " + $hport + ":" + $cport + " " + $img),
+                "docker image prune -f"
+              ]
+            }' > ssm-params.json
+
           COMMAND_ID=$(aws ssm send-command \
             --instance-ids "${{ env.INSTANCE_ID }}" \
             --document-name "AWS-RunShellScript" \
-            --parameters 'commands=["echo hello world"]' \
-            --comment "Testing GitHub Actions SSM connection" \
+            --parameters file://ssm-params.json \
+            --comment "Deploy ${IMAGE_TAG} to EC2" \
             --query 'Command.CommandId' \
             --output text)
+
+          rm -f ssm-params.json
           echo "command_id=$COMMAND_ID" >> "$GITHUB_OUTPUT"
           echo "Sent SSM command: $COMMAND_ID"
 

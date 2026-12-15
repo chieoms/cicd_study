@@ -8,6 +8,7 @@ module "server" {
   aws_iam_instance_profile_name = module.iam_instance_profile.aws_iam_instance_profile_name
   
   tags = var.tags
+  user_data = file("${path.module}/user_data.sh") 
 }
 
 module "security_group" { 
