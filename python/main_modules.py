@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import subprocess
 import sys
 
@@ -49,8 +50,8 @@ def terraform_apply(terraform_cwd, server_name="server"):
         ["terraform", "apply", "-auto-approve"],
         cwd=terraform_cwd,
         text=True,
-        )
-    
+    )
+
     if terraform_apply.returncode != 0:
         print(
             f"--!--Error occured while applying Terraform configuration ({server_name})."
@@ -95,3 +96,43 @@ def terraform_destroy(terraform_cwd, server_name="server"):
             f"--!--Error occured while destroying Terraform Infrastructure ({server_name})."
         )
         sys.exit(1)
+
+
+def run_ansible_playbook(ansible_cwd, playbook_file_path, server_name="server"):
+
+    print(f"-----Configuring {server_name}")
+
+    ansible_play = subprocess.run(
+        ["ansible-playbook", playbook_file_path, "-v"],
+        cwd=ansible_cwd,
+        text=True,
+    )
+
+    if ansible_play.returncode != 0:
+        print(f"--!--Error occured while configuring the {server_name}")
+        sys.exit()
+
+
+def generate_ansible_inventory(
+    instance_id, aws_region, existing_s3_bucket, target_dir, filename="inventory.ini"
+):
+    print("-----Generating Ansible inventory file")
+
+    inventory = f"""[webservers]
+{instance_id}
+
+[webservers:vars]
+ansible_connection=amazon.aws.aws_ssm
+ansible_aws_ssm_region={aws_region}
+ansible_aws_ssm_bucket_name={existing_s3_bucket}
+ansible_python_interpreter=/usr/bin/python3
+ansible_aws_ssm_timeout=300
+"""
+    # Create target directory if necessary
+    target_path = Path(target_dir)
+    target_path.mkdir(parents=True, exist_ok=True)
+
+    with open(f"{target_dir}/{filename}", "w") as f:
+        f.write(inventory)
+
+    print(f"-----Inventory generated: {filename}")

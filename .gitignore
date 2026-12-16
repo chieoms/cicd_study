@@ -4,4 +4,4 @@ aws/terraform.tfstate
 aws/terraform.tfstate.backup
 python_modules/__pycache__
 server_outputs.json
-server_config
+ansible/inventory/aws_ec2.ini
