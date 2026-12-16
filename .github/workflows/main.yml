@@ -16,7 +16,7 @@ jobs:
     env:
       AWS_REGION: us-east-1
       ROLE_ARN: arn:aws:iam::540646170730:role/GitHubActions-SSM-Deploy
-      INSTANCE_ID: i-0ad57c56ad6950e25
+      INSTANCE_ID: i-00e0230b54104bb01
       IMAGE_NAME: demo_cicd
       CONTAINER_NAME: demo_cicd
       CONTAINER_PORT: 80
@@ -39,7 +39,8 @@ jobs:
         id: build_push
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ./app
+          file: ./app/Dockerfile
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest
