@@ -27,3 +27,8 @@ variable "github_owner_id" {
 variable "github_repo_id" {
   type        = string
 }
+
+variable "user_data" {
+  type = string
+  default = null
+}

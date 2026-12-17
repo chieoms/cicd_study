@@ -1,7 +1,6 @@
 import os
-import shutil 
-from python_modules.main_modules import terraform_destroy
-
+import shutil
+from python.main_modules import terraform_destroy
 
 terraform_directory = "aws"
 terraform_destroy(terraform_directory)
