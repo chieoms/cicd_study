@@ -12,7 +12,7 @@ permissions:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-
+# EDIT THE ENV
     env:
       AWS_REGION: us-east-1
       ROLE_ARN: ${{ secrets.IAM_ROLE_ARN }}
