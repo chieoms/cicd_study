@@ -1,0 +1,4 @@
+{
+    "existing_s3_bucket_name" : "bucket-name",
+    "aws_region" : "us-east-1"
+}
