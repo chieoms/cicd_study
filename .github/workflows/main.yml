@@ -3,7 +3,7 @@ name: Build and push docker image to dockerhub
 on:
   push:
     branches:
-      - 3_private_ec2
+      # - 3_private_ec2
 
 permissions:
   id-token: write
