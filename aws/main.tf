@@ -18,8 +18,8 @@ module "server" {
 module "security_group" {
   source = "./modules/security_group"
   vpc_id = module.vpc.vpc_id
-  tags   = var.tags
-}
+  tags   = var.tags 
+} 
 
 module "iam_instance_profile" {
   source = "./modules/server_iam_role"
