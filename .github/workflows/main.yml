@@ -58,7 +58,7 @@ jobs:
       - name: Deploy container on EC2 through SSM
         id: ssm
         env:
-          IMAGE_TAG: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          IMAGE_TAG: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest
         run: |
           jq -n \
             --arg img "$IMAGE_TAG" \
@@ -71,6 +71,7 @@ jobs:
                 ("docker pull " + $img),
                 ("docker rm -f " + $cname + " || true"),
                 ("docker run -d --restart unless-stopped --name " + $cname + " -p " + $hport + ":" + $cport + " " + $img),
+                ("docker inspect --format=\"Deployed Image: {{.Image}}\" " + $cname),
                 "docker image prune -f"
               ]
             }' > ssm-params.json
