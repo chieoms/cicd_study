@@ -3,9 +3,8 @@ variable "server_name" {
   default = "server"
 }
 
-variable "availability_zone" {
+variable "subnet_id" {
   type    = string
-  default = "us-east-1c"
 }
 
 variable "ami" {

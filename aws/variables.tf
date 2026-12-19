@@ -1,18 +1,18 @@
 
 variable "key_name" {
-  type        = string
+  type = string
 }
 
 variable "public_key_name" {
-  type        = string
+  type = string
 }
 
 variable "github_username" {
-  type        = string
+  type = string
 }
 
 variable "github_repo" {
-  type        = string
+  type = string
 }
 
 # GLOBAL TAG
@@ -21,14 +21,14 @@ variable "tags" {
 }
 
 variable "github_owner_id" {
-  type        = string
+  type = string
 }
 
 variable "github_repo_id" {
-  type        = string
+  type = string
 }
 
 variable "user_data" {
-  type = string
+  type    = string
   default = null
 }
